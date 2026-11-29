@@ -1,102 +1,28 @@
 {% extends 'base.html' %}
-
-{% block title %}Open New Account - Bank Management System{% endblock %}
-
+{% block title %}Open account · Bank Management System{% endblock %}
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <h2>Open a Bank Account</h2>
-        <p>Register as a new customer and get your unique bank account number instantly.</p>
-    </div>
-
-    {% if new_account %}
-    <!-- Registration Success Summary Card -->
-    <div class="success-card">
-        <h3>🎉 Account Created Successfully!</h3>
-        <p>Welcome, <strong>{{ new_account.name }}</strong>. Here are your account details:</p>
-        
-        <div>
-            <span class="account-highlight">Account #: {{ new_account.account_number }}</span>
-        </div>
-
-        <table style="width: 100%; margin-top: 1rem; text-align: left; border-collapse: collapse;">
-            <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding: 0.5rem; font-weight: 600;">Registered Email:</td>
-                <td style="padding: 0.5rem;">{{ new_account.email }}</td>
-            </tr>
-            <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding: 0.5rem; font-weight: 600;">Phone Number:</td>
-                <td style="padding: 0.5rem;">{{ new_account.phone }}</td>
-            </tr>
-            <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding: 0.5rem; font-weight: 600;">Account Type:</td>
-                <td style="padding: 0.5rem; text-transform: capitalize;">{{ new_account.account_type }}</td>
-            </tr>
-            <tr>
-                <td style="padding: 0.5rem; font-weight: 600;">Starting Balance:</td>
-                <td style="padding: 0.5rem; color: #166534; font-weight: bold;">$0.00</td>
-            </tr>
-        </table>
-
-        <div style="margin-top: 1.5rem;">
-            <a href="{{ url_for('register') }}" class="btn btn-primary" style="text-decoration: none;">Register Another Account</a>
-        </div>
-    </div>
-    {% else %}
-    <!-- Customer Registration Form -->
-    <form action="{{ url_for('register') }}" method="POST" novalidate>
-        <div class="form-group">
-            <label for="name">Full Name <span class="required">*</span></label>
-            <input 
-                type="text" 
-                id="name" 
-                name="name" 
-                class="form-control" 
-                placeholder="Enter your full name" 
-                value="{{ form_data.name if form_data else '' }}" 
-                required
-            >
-        </div>
-
-        <div class="form-group">
-            <label for="email">Email Address <span class="required">*</span></label>
-            <input 
-                type="email" 
-                id="email" 
-                name="email" 
-                class="form-control" 
-                placeholder="name@example.com" 
-                value="{{ form_data.email if form_data else '' }}" 
-                required
-            >
-        </div>
-
-        <div class="form-group">
-            <label for="phone">Phone Number <span class="required">*</span></label>
-            <input 
-                type="tel" 
-                id="phone" 
-                name="phone" 
-                class="form-control" 
-                placeholder="e.g. 9876543210 or +1 555-123-4567" 
-                value="{{ form_data.phone if form_data else '' }}" 
-                required
-            >
-        </div>
-
-        <div class="form-group">
-            <label for="account_type">Account Type <span class="required">*</span></label>
-            <select id="account_type" name="account_type" class="form-control" required>
-                <option value="" disabled {% if not form_data or not form_data.account_type %}selected{% endif %}>Select account type</option>
-                <option value="savings" {% if form_data and form_data.account_type == 'savings' %}selected{% endif %}>Savings Account</option>
-                <option value="checking" {% if form_data and form_data.account_type == 'checking' %}selected{% endif %}>Checking Account</option>
-            </select>
-        </div>
-
-        <button type="submit" class="btn btn-primary">
-            Register & Open Account
-        </button>
-    </form>
-    {% endif %}
-</div>
+<section class="card narrow">
+  <h1>Open an account</h1>
+  <p class="muted">Create a demo account to explore the banking flows.</p>
+  <form action="{{ url_for('register') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="name">Full name</label>
+    <input id="name" name="name" required minlength="2" maxlength="100" autocomplete="name" value="{{ form.name or '' }}">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required maxlength="100" autocomplete="email" value="{{ form.email or '' }}">
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" type="tel" required maxlength="20" autocomplete="tel" value="{{ form.phone or '' }}">
+    <label for="account_type">Account type</label>
+    <select id="account_type" name="account_type" required>
+      <option value="">Choose a type</option>
+      <option value="savings" {% if form.account_type == 'savings' %}selected{% endif %}>Savings</option>
+      <option value="checking" {% if form.account_type == 'checking' %}selected{% endif %}>Checking</option>
+    </select>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password">
+    <p class="hint">Use at least 12 characters.</p>
+    <button class="btn" type="submit">Open account</button>
+  </form>
+  <p class="after-form">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+</section>
 {% endblock %}
