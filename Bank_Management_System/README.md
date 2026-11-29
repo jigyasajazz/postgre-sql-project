@@ -74,7 +74,24 @@ The original registration-only version did not collect passwords. Existing custo
 
 ## Deployment notes
 
-The app needs a reachable PostgreSQL database and the `DATABASE_URL` and `SECRET_KEY` environment variables. Run `python database.py` against that database before serving traffic. Set `FLASK_ENV=production` to enable secure session cookies over HTTPS. A future Vercel deployment also needs a stable `SECRET_KEY` across function invocations. The database and app have not been deployed by this repository.
+### Deploy on Render
+
+The repository includes a root-level `render.yaml` Blueprint that creates a free Flask web service and a free Render PostgreSQL database. It connects them with Render's internal database URL, generates a persistent `SECRET_KEY`, and sets `FLASK_ENV=production`.
+
+1. Confirm that the latest code is on your GitHub `main` branch.
+2. Sign in at [Render](https://dashboard.render.com/) with GitHub. Give Render access to `jigyasajazz/postgre-sql-project`.
+3. Click **New → Blueprint**, select that repository, and keep the Blueprint path as `render.yaml` and branch as `main`.
+4. Review the two proposed resources (`bank-management-demo` and `bank-management-demo-db`). Choose **Deploy Blueprint**.
+5. Wait for the database and web service to become live. Open the web service's `https://bank-management-demo.onrender.com` URL shown in its Render dashboard; the exact subdomain may differ if the name is taken.
+6. Register two demo users, make a deposit, transfer between accounts, and check both transaction histories. Use the web service's **Logs** tab if startup or database initialization fails.
+
+The start command runs `python database.py` before Gunicorn, so tables are initialized automatically on first startup and after later deploys. It retains existing records. A local `.env` and local PostgreSQL data are not uploaded; the Render database starts empty. Later pushes to `main` trigger redeployment.
+
+**Free-plan limits:** the web service sleeps after inactivity, and Render's free PostgreSQL database expires after 30 days. Upgrade the database or move it to longer-lived hosting before relying on its data. This is an educational demo with simulated funds, not a real banking service.
+
+For a manual Render Web Service setup instead of the Blueprint, set the root directory to `Bank_Management_System`, build command to `pip install -r requirements.txt`, and start command to `python database.py && gunicorn app:app --bind 0.0.0.0:$PORT`. Provide `DATABASE_URL`, a persistent `SECRET_KEY`, and `FLASK_ENV=production` as environment variables. Use the database's **internal URL** when it is in the same Render region as the web service.
+
+Vercel also supports Flask, but it requires a separate reachable PostgreSQL database and its own deployment setup.
 
 ## Project files
 
